@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Gemini API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧪 Test Gemini API</h1>
+        <p>Klik tombol di bawah untuk menguji koneksi API Gemini</p>
+
+        <button onclick="testSimpleCall()">Test Simple Call</button>
+        <button onclick="testSummaryCall()">Test Summary Generation</button>
+        <button onclick="clearResult()">Clear</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const apiKeys = [
+            "QUl6YVN5Q01qbVdmTEx1U0o5U0h6U2FTT281RTBxM3V3R3hpVzdB",
+            "QUl6YVN5Q0NxaV9lVkp6di1xLThVenptcUdYNkNVMGQzNGlDQjQw",
+            "QUl6YVN5Q0J5azhBVVBpNk01Tm82MXZSZFR5akFxdU9qU0kzUlZv",
+            "QUl6YVN5Q3VHLUFoZTVrcXRGZ2x1OGRLSW5MRjg2QXBvQUVGWmlJ",
+            "QUl6YVN5QmNRdGgxN3NzRjBkU2Z1Xzd2b2ktS3c0Z2IzTmRvOEFv"
+        ];
+        let currentKeyIndex = 0;
+        const modelName = "gemini-2.5-flash-preview-09-2025";
+
+        function showResult(message, isError = false) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = isError ? 'error' : '';
+        }
+
+        function showLoading(message) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = 'loading';
+        }
+
+        function clearResult() {
+            document.getElementById('result').textContent = '';
+            document.getElementById('result').className = '';
+        }
+
+        function cleanJSONResponse(text) {
+            let cleaned = text.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+            const start = cleaned.search(/[\{\[]/);
+            const end = Math.max(cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']'));
+
+            if (start !== -1 && end !== -1 && end > start) {
+                return cleaned.substring(start, end + 1);
+            }
+            return cleaned;
+        }
+
+        async function callGemini(query, isJson = true) {
+            const sysPrompt = "Anda adalah Wampi, Guru AI yang seru. Bahasa Indonesia ramah anak. JANGAN gunakan Markdown. Berikan HANYA JSON murni valid.";
+            const payload = {
+                contents: [{ parts: [{ text: query }] }],
+                systemInstruction: { parts: [{ text: sysPrompt }] }
+            };
+
+            if (isJson) {
+                payload.generationConfig = {
+                    responseMimeType: "application/json"
+                };
+            }
+
+            const currentApiKey = atob(apiKeys[currentKeyIndex]).trim();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${currentApiKey}`;
+
+            console.log("🔗 API URL:", url);
+            console.log("📦 Payload:", JSON.stringify(payload, null, 2));
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                console.log("📡 Response Status:", response.status, response.statusText);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log("✅ Response Data:", data);
+
+                    let text = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+                    console.log("📝 Raw Text:", text);
+
+                    if (isJson) {
+                        const cleaned = cleanJSONResponse(text);
+                        console.log("🧹 Cleaned Text:", cleaned);
+
+                        try {
+                            JSON.parse(cleaned);
+                            return cleaned;
+                        } catch (e) {
+                            console.error("❌ JSON Parse Error:", e);
+                            console.error("Raw:", text);
+                            console.error("Cleaned:", cleaned);
+                            return cleaned;
+                        }
+                    }
+                    return text;
+                }
+
+                const errData = await response.json().catch(() => ({}));
+                console.error("❌ API Error:", errData);
+                throw new Error(`API Error ${response.status}: ${JSON.stringify(errData)}`);
+            } catch (e) {
+                console.error("❌ Fetch Error:", e);
+                throw e;
+            }
+        }
+
+        async function testSimpleCall() {
+            showLoading("⏳ Testing simple API call...");
+            try {
+                const prompt = 'Buat JSON sederhana dengan format: {"message": "Halo dari Wampi!", "status": "success"}';
+                const result = await callGemini(prompt, true);
+                showResult("✅ SUCCESS!\n\nResponse:\n" + JSON.stringify(JSON.parse(result), null, 2));
+            } catch (e) {
+                showResult("❌ ERROR!\n\n" + e.message + "\n\nCheck console (F12) for details.", true);
+            }
+        }
+
+        async function testSummaryCall() {
+            showLoading("⏳ Testing summary generation...");
+            try {
+                const prompt = `Rangkum materi Kelas 6 Bab "Energi dan Perubahannya" Mapel "IPAS" (Kurikulum Merdeka). Berikan penjelasan yang sangat detail dan panjang untuk setiap poin penting dalam field 'deskripsi', gunakan bahasa yang sangat mudah dipahami anak SD seolah-olah sedang bercerita. JSON: {
+                    "poin_penting": [{"ikon": "school", "judul": "...", "deskripsi": "..."}],
+                    "fakta_kilat": ["fakta 1", "fakta 2"],
+                    "kata_kunci": ["keyword1", "keyword2"]
+                }`;
+                const result = await callGemini(prompt, true);
+                const parsed = JSON.parse(result);
+                showResult("✅ SUCCESS!\n\nSummary Generated:\n" + JSON.stringify(parsed, null, 2));
+            } catch (e) {
+                showResult("❌ ERROR!\n\n" + e.message + "\n\nCheck console (F12) for details.", true);
+            }
+        }
+    </script>
+</body>
+
+</html>

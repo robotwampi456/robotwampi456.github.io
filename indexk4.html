@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WampiK4 - Belajar & Game AI Kelas 4</title>
+
+    <!-- Tailwind & Fonts -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#258cf4",
+                        "background-light": "#f5f7f8",
+                        "mint-soft": "#e6f7f4",
+                        "mint-dark": "#2d9d8b",
+                        "yellow-soft": "#fff9db",
+                        "yellow-dark": "#f59f00",
+                        "primary-kids": "#4fd1c5",
+                        "primary-quiz": "#3ebfea",
+                        "secondary-quiz": "#f97316",
+                        "success": "#4ade80",
+                        "error": "#f87171",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"],
+                        "kids": ["Plus Jakarta Sans", "sans-serif"],
+                        "quiz": ["Spline Sans", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+
+    <style>
+        :root {
+            --base-font-size: 16px;
+        }
+
+        @media (min-width: 1920px) {
+            :root {
+                --base-font-size: 20px;
+            }
+        }
+
+        @media (min-width: 3840px) {
+            :root {
+                --base-font-size: 32px;
+            }
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+            font-size: var(--base-font-size);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            width: 100vw;
+            min-height: 100vh;
+        }
+
+        .font-kids {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .font-quiz {
+            font-family: 'Spline Sans', sans-serif;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #258cf433;
+            border-radius: 10px;
+        }
+
+        @keyframes wampi-walk {
+
+            0%,
+            100% {
+                transform: translateX(-5px) rotate(-3deg);
+            }
+
+            50% {
+                transform: translateX(5px) rotate(3deg);
+            }
+        }
+
+        .wampi-container {
+            animation: wampi-walk 2s ease-in-out infinite;
+        }
+
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .active-scale:active {
+            transform: scale(0.95);
+        }
+
+        .loader-ring {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #258cf4;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .doodle-bg {
+            background: linear-gradient(135deg, #dbeafe 0%, #e9d5ff 50%, #fbcfe8 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Sidebar & Content Transition */
+        #sidebar-global {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #main-scroll {
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light text-slate-800 antialiased min-h-screen overflow-x-hidden font-display">
+
+    <!-- OVERLAY LOADING -->
+    <div id="global-loader"
+        class="hidden fixed inset-0 z-[100] bg-white/95 backdrop-blur-xl flex flex-col items-center justify-center text-center p-6 font-kids">
+        <div class="relative flex items-center justify-center mb-8">
+            <div class="loader-ring absolute"></div>
+            <div class="wampi-container relative z-10 flex flex-col items-center">
+                <div class="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center shadow-2xl">
+                    <span class="material-icons-round text-white text-3xl">smart_toy</span>
+                </div>
+            </div>
+        </div>
+        <p id="loader-text" class="font-black text-slate-800 text-xl max-w-xs leading-tight">Wampi sedang beraksi...</p>
+    </div>
+
+    <!-- VIEW: LOGIN -->
+    <div id="view-login" class="min-h-screen flex items-center justify-center p-4 doodle-bg">
+        <div
+            class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 bg-white/80 backdrop-blur-xl rounded-[3rem] overflow-hidden shadow-2xl border border-white/40">
+            <div
+                class="hidden lg:flex flex-col justify-center items-center p-12 bg-gradient-to-br from-blue-50/50 to-indigo-50/50 relative overflow-hidden font-kids">
+                <div class="relative z-10 text-center">
+                    <div class="mb-8">
+                        <img alt="Belajar" loading="lazy" decoding="async"
+                            class="rounded-3xl shadow-lg border-4 border-white w-full max-w-md mx-auto transform hover:scale-105 transition-all duration-500"
+                            src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format,webp&fit=crop&w=800&q=80" />
+                    </div>
+                    <h1 class="text-3xl font-black text-slate-800 mb-4">Belajar Seru di <span
+                            class="text-primary">WampiK4!</span></h1>
+                    <p class="text-slate-600 text-lg max-w-sm mx-auto font-kids">Temukan petualangan baru, ringkasan AI
+                        yang keren, dan tantangan game setiap hari.</p>
+                </div>
+            </div>
+            <div class="p-8 lg:p-16 flex flex-col justify-center bg-white/90 font-kids">
+                <div class="flex items-center gap-2 mb-12">
+                    <div
+                        class="w-12 h-12 bg-gradient-to-tr from-primary to-blue-400 rounded-2xl flex items-center justify-center shadow-lg rotate-3">
+                        <span class="material-icons-round text-white text-2xl">auto_stories</span>
+                    </div>
+                    <span class="text-3xl font-black text-slate-800 tracking-tight">WampiK4</span>
+                </div>
+                <div class="mb-10">
+                    <h2 class="text-4xl font-black text-slate-900 mb-3">Halo, Juara Kelas 4! 👋</h2>
+                    <p class="text-slate-500 font-medium text-lg">Siap untuk petualangan belajar hari ini?</p>
+                </div>
+                <form onsubmit="handleLogin(event)" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Nama
+                            Lengkap</label>
+                        <div class="relative group">
+                            <div
+                                class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-primary transition-colors">
+                                <span class="material-icons-round text-2xl">person</span>
+                            </div>
+                            <input type="text" id="login-name" required
+                                class="block w-full pl-14 pr-4 py-5 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:ring-4 focus:ring-primary/10 focus:border-primary text-slate-900 font-bold transition-all placeholder:font-normal"
+                                placeholder="Masukkan namamu">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Asal
+                            Sekolah</label>
+                        <div class="relative group">
+                            <div
+                                class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-primary transition-colors">
+                                <span class="material-icons-round text-2xl">school</span>
+                            </div>
+                            <input type="text" id="login-school" required
+                                class="block w-full pl-14 pr-4 py-5 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:ring-4 focus:ring-primary/10 focus:border-primary text-slate-900 font-bold transition-all placeholder:font-normal"
+                                placeholder="Nama sekolahmu">
+                        </div>
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:shadow-2xl hover:shadow-blue-200 text-white font-black py-5 px-6 rounded-2xl active-scale transition-all flex items-center justify-center gap-3 text-xl group min-h-[60px]">
+                        <span>Masuk Sekarang</span>
+                        <span
+                            class="material-icons-round group-hover:translate-x-1 transition-transform text-2xl">rocket_launch</span>
+                    </button>
+                    <button type="button" onclick="window.location.href='index.html'"
+                        class="w-full mt-4 bg-white border-2 border-slate-100 text-slate-500 font-bold py-4 px-6 rounded-2xl active-scale transition-all flex items-center justify-center gap-2 hover:bg-slate-50 min-h-[60px]">
+                        <span class="material-icons-round text-2xl">arrow_back</span>
+                        <span>Kembali ke Dashboard Utama</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="main-app" class="hidden flex h-screen overflow-hidden relative">
+        <div id="sidebar-overlay" onclick="toggleSidebar(false)"
+            class="hidden fixed inset-0 bg-black/30 backdrop-blur-[2px] z-[55]"></div>
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar-global"
+            class="fixed inset-y-0 left-0 w-80 bg-white border-r border-primary/10 flex flex-col shadow-2xl z-[60] transform -translate-x-full font-kids">
+            <div class="p-8 flex items-center justify-between">
+                <div class="flex items-center gap-3 cursor-pointer group" onclick="showView('dashboard');">
+                    <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg">
+                        <span class="material-icons-round">auto_stories</span>
+                    </div>
+                    <span class="text-2xl font-black tracking-tight text-primary">WampiK4</span>
+                </div>
+                <!-- Tombol sembunyikan (Slide out) -->
+                <button onclick="toggleSidebar(false)"
+                    class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all active-scale">
+                    <span class="material-icons-round">menu_open</span>
+                </button>
+            </div>
+
+            <nav class="flex-1 px-6 space-y-2 overflow-y-auto custom-scrollbar">
+                <button onclick="showView('dashboard');" id="nav-dashboard"
+                    class="w-full flex items-center gap-4 px-5 py-4 bg-primary text-white rounded-2xl shadow-lg active-scale transition-all font-bold">
+                    <span class="material-icons-round text-xl">dashboard</span>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="showView('game-coming-soon');" id="nav-game"
+                    class="w-full flex items-center gap-4 px-5 py-4 text-slate-500 hover:bg-primary/5 hover:text-primary rounded-2xl transition-all active-scale text-left font-semibold">
+                    <span class="material-icons-round text-xl text-slate-400">videogame_asset</span>
+                    <span>Game Belajar Kelas 4</span>
+                </button>
+            </nav>
+
+            <div class="p-6 space-y-3">
+                <div class="bg-primary/5 rounded-3xl p-5 border border-primary/10 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-primary bg-slate-200">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=student" loading="lazy"
+                            decoding="async" class="w-full h-full object-cover" alt="User Avatar">
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Siswa</p>
+                        <p id="display-user-name" class="font-black text-sm text-slate-700 truncate">Juara</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout()"
+                    class="w-full flex items-center gap-4 px-5 py-3 text-rose-500 hover:bg-rose-50 rounded-2xl transition-all active-scale text-left font-bold border border-transparent">
+                    <span class="material-icons-round text-xl">logout</span>
+                    <span>Keluar Aplikasi</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA -->
+        <main id="main-scroll"
+            class="flex-1 overflow-y-auto custom-scrollbar relative bg-background-light transition-all duration-300">
+
+            <!-- DASHBOARD -->
+            <div id="view-dashboard" class="hidden px-4 md:px-8 py-10 space-y-10">
+                <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <div>
+                        <h1 id="dashboard-welcome" class="text-3xl font-black text-slate-800 tracking-tight">Halo! 👋
+                        </h1>
+                        <div class="flex items-center gap-2 mt-1 text-slate-500 font-bold">
+                            <span class="material-icons-round text-primary text-lg">school</span>
+                            <span id="dashboard-school-name">Sekolah Dasar</span>
+                        </div>
+                    </div>
+
+                    <!-- Area Menu & Tanggal -->
+                    <div class="flex items-center gap-3 self-end md:self-auto">
+                        <!-- Floating Button (Kini menyatu di samping fitur tanggal) -->
+                        <button id="floating-menu-btn" onclick="toggleSidebar(true)"
+                            class="lg:hidden w-12 h-12 bg-white text-primary rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center hover:scale-110 active-scale transition-all">
+                            <span class="material-icons-round text-2xl">menu</span>
+                        </button>
+
+                        <div
+                            class="bg-white px-5 py-3 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-3">
+                            <span class="material-icons-round text-primary">calendar_today</span>
+                            <span id="current-date-display"
+                                class="text-sm font-bold text-slate-500 whitespace-nowrap"></span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Logout Reminder Banner -->
+                <div
+                    class="bg-amber-50 border-l-8 border-amber-400 p-6 rounded-2xl shadow-sm flex items-center gap-4 animate-pulse">
+                    <div
+                        class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 shadow-inner">
+                        <span class="material-icons-round text-3xl">info</span>
+                    </div>
+                    <div>
+                        <h4 class="text-amber-900 font-black text-lg">Pengingat Penting!</h4>
+                        <p class="text-amber-800 font-bold">Ketika sudah belajar jangan lupa klik fitur keluar/logout
+                            agar akunmu tetap aman.</p>
+                    </div>
+                </div>
+
+                <section
+                    class="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-primary to-blue-700 p-8 md:p-10 text-white shadow-2xl group cursor-default">
+                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
+                        <div class="max-w-xl space-y-6">
+                            <h2 class="text-3xl md:text-4xl font-black leading-tight">Wampi K4: Belajar Seru dengan AI ✨
+                            </h2>
+                            <!-- Updated Description & Instructions -->
+                            <div class="text-blue-50 font-kids">
+                                <p class="text-lg mb-4 leading-relaxed font-bold">Teman belajar pintar kurikulum merdeka
+                                    kelas 4!</p>
+                                <div class="bg-white/10 p-5 rounded-3xl border border-white/20 backdrop-blur-sm">
+                                    <p
+                                        class="font-black mb-3 opacity-100 text-white text-sm uppercase tracking-widest flex items-center gap-2">
+                                        <span class="material-icons-round text-base">info</span> Cara Menggunakan:
+                                    </p>
+                                    <ol class="space-y-2 text-sm md:text-base">
+                                        <li class="flex items-start gap-2">
+                                            <span
+                                                class="bg-white text-primary w-5 h-5 rounded-full flex items-center justify-center font-bold text-xs mt-0.5 flex-shrink-0">1</span>
+                                            <span>Pilih <strong>Mata Pelajaran</strong> di bawah ini.</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <span
+                                                class="bg-white text-primary w-5 h-5 rounded-full flex items-center justify-center font-bold text-xs mt-0.5 flex-shrink-0">2</span>
+                                            <span>Baca <strong>Rangkuman Materi</strong> otomatis dari AI.</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <span
+                                                class="bg-white text-primary w-5 h-5 rounded-full flex items-center justify-center font-bold text-xs mt-0.5 flex-shrink-0">3</span>
+                                            <span>Mainkan <strong>Kuis Interaktif</strong> untuk menguji ilmu
+                                                kamu!</span>
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+                            <button
+                                onclick="document.getElementById('subject-grid').scrollIntoView({behavior:'smooth'})"
+                                class="bg-white text-primary px-10 py-4 rounded-2xl font-black shadow-xl hover:scale-105 active-scale transition-all flex items-center gap-2">
+                                Mulai Belajar <span class="material-icons-round">arrow_downward</span>
+                            </button>
+                        </div>
+                        <span
+                            class="material-icons-round text-[160px] opacity-20 hidden md:block animate-pulse">rocket_launch</span>
+                    </div>
+                </section>
+
+                <section class="space-y-8">
+                    <h3 class="text-2xl font-black flex items-center gap-3 text-slate-800 uppercase tracking-tighter">
+                        <span class="material-icons-round text-primary text-3xl">collections_bookmark</span> Daftar Mata
+                        Pelajaran
+                    </h3>
+                    <div id="subject-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-10"></div>
+                </section>
+            </div>
+
+            <!-- SUBJECT DETAIL -->
+            <div id="view-subject" class="hidden px-8 py-10 space-y-10">
+                <header class="flex justify-between items-center gap-4">
+                    <button onclick="showView('dashboard')"
+                        class="flex items-center gap-2 text-primary font-black hover:translate-x-[-8px] transition-all bg-white px-6 py-3 rounded-2xl shadow-sm active-scale">
+                        <span class="material-icons-round">arrow_back</span> Kembali
+                    </button>
+                    <!-- Floating Menu samping tombol kembali (Mobile) -->
+                    <button id="floating-menu-btn-subject" onclick="toggleSidebar(true)"
+                        class="lg:hidden w-12 h-12 bg-white text-primary rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center active-scale transition-all">
+                        <span class="material-icons-round text-2xl">menu</span>
+                    </button>
+                </header>
+
+                <div
+                    class="flex flex-col md:flex-row items-center gap-10 bg-white p-12 rounded-[3.5rem] border-b-[12px] border-primary/20 shadow-xl">
+                    <div id="subject-icon-bg"
+                        class="w-28 h-28 bg-primary/10 rounded-[2.5rem] flex items-center justify-center shadow-inner group transition-all">
+                        <span id="subject-icon"
+                            class="material-icons-round text-primary text-7xl transition-transform group-hover:scale-110">auto_stories</span>
+                    </div>
+                    <div class="text-center md:text-left">
+                        <h1 id="subject-detail-title" class="text-5xl font-black text-slate-800 tracking-tight">Mata
+                            Pelajaran</h1>
+                        <p class="text-slate-500 text-xl mt-3 italic">Pilih bab untuk mulai belajar rangkuman pintar.
+                        </p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start pb-10">
+                    <div class="space-y-8">
+                        <div
+                            class="flex items-center gap-5 bg-primary text-white p-6 rounded-[2.5rem] shadow-xl transition-all hover:scale-[1.02]">
+                            <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center shadow-sm">
+                                <span class="material-icons-round text-3xl">looks_one</span>
+                            </div>
+                            <h2 class="text-2xl font-black uppercase tracking-widest">Semester 1</h2>
+                        </div>
+                        <div id="chapters-sem-1" class="grid grid-cols-1 gap-4"></div>
+                    </div>
+                    <div class="space-y-8">
+                        <div
+                            class="flex items-center gap-5 bg-slate-800 text-white p-6 rounded-[2.5rem] shadow-xl transition-all hover:scale-[1.02]">
+                            <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center shadow-sm">
+                                <span class="material-icons-round text-3xl">looks_two</span>
+                            </div>
+                            <h2 class="text-2xl font-black uppercase tracking-widest">Semester 2</h2>
+                        </div>
+                        <div id="chapters-sem-2" class="grid grid-cols-1 gap-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUMMARY VIEW -->
+            <div id="view-summary" class="hidden bg-mint-soft min-h-screen">
+                <header
+                    class="bg-white border-b-4 border-primary-kids/20 sticky top-0 z-50 h-20 flex items-center justify-between px-6 md:px-10 shadow-sm">
+                    <div class="flex items-center gap-4 md:gap-8 overflow-hidden">
+                        <button onclick="showView('subject')"
+                            class="flex-shrink-0 flex items-center gap-2 px-4 md:px-6 py-2 md:py-3 bg-slate-100 hover:bg-slate-200 rounded-full font-bold text-slate-600 transition-all active-scale border-2 border-slate-200 shadow-sm">
+                            <span class="material-icons-round">arrow_back</span> <span
+                                class="hidden md:inline">Kembali</span>
+                        </button>
+                        <div class="hidden md:block h-12 w-[2px] bg-slate-100"></div>
+                        <div class="truncate">
+                            <span id="kids-subject-label"
+                                class="text-[10px] font-black text-primary-kids uppercase tracking-[0.4em] block">Rangkuman
+                                Materi</span>
+                            <h1 id="kids-chapter-title"
+                                class="text-lg md:text-2xl font-extrabold text-slate-800 tracking-tight truncate">Nama
+                                Bab</h1>
+                        </div>
+                    </div>
+                    <!-- Menu samping area judul (Mobile) -->
+                    <button id="floating-menu-btn-summary" onclick="toggleSidebar(true)"
+                        class="lg:hidden flex-shrink-0 w-12 h-12 bg-white text-primary rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center active-scale transition-all">
+                        <span class="material-icons-round text-2xl">menu</span>
+                    </button>
+                </header>
+
+                <main class="max-w-7xl mx-auto px-8 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 pb-20">
+                    <div class="lg:col-span-8 space-y-8">
+                        <div id="kids-summary-content"
+                            class="bg-white rounded-[3.5rem] shadow-2xl p-12 relative overflow-hidden border-b-[12px] border-slate-200">
+                            <h2 class="text-4xl font-black mb-12 text-slate-800 tracking-tight">Poin-Poin Penting 🚀
+                            </h2>
+                            <div id="kids-points-container" class="space-y-12 font-kids"></div>
+
+                            <!-- BAGIAN "ASAH PENGETAHUANMU" YANG DIRAPIKAN -->
+                            <div
+                                class="mt-16 p-8 md:p-12 bg-primary-kids/10 rounded-[3.5rem] border-4 border-dashed border-primary-kids flex flex-col items-center gap-10 shadow-inner text-center">
+                                <!-- Robot Icon -->
+                                <div
+                                    class="w-24 h-24 md:w-32 md:h-32 flex-shrink-0 bg-primary rounded-3xl flex items-center justify-center animate-bounce shadow-lg">
+                                    <span
+                                        class="material-icons-round text-white text-5xl md:text-6xl text-kids">smart_toy</span>
+                                </div>
+                                <!-- Text Content -->
+                                <div class="max-w-xl">
+                                    <h4
+                                        class="font-black text-slate-800 text-2xl md:text-3xl mb-4 uppercase tracking-tighter">
+                                        Asah Pengetahuanmu!</h4>
+                                    <p class="text-slate-600 text-lg md:text-xl leading-relaxed">Pilih game kuis seru
+                                        atau buat slide presentasi otomatis untuk tugasmu.</p>
+                                </div>
+                                <!-- Action Buttons -->
+                                <div class="flex flex-col sm:flex-row gap-6 w-full justify-center mt-4">
+                                    <button onclick="generateGame()"
+                                        class="bg-primary-quiz text-white px-10 py-5 rounded-[1.5rem] font-black text-xl shadow-xl hover-lift active-scale flex items-center justify-center gap-3">
+                                        <span class="material-icons-round text-3xl">videogame_asset</span> Main Game!
+                                    </button>
+                                    <button onclick="generatePresentasi()"
+                                        class="bg-white border-4 border-primary-kids text-primary-kids px-10 py-5 rounded-[1.5rem] font-black text-xl hover-lift active-scale">
+                                        Buat Slide
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <aside class="lg:col-span-4 space-y-10">
+                        <div
+                            class="bg-yellow-soft p-12 rounded-[3.5rem] border-4 border-yellow-200 relative overflow-hidden shadow-xl hover-lift">
+                            <div class="relative z-10">
+                                <div
+                                    class="flex items-center gap-3 text-yellow-700 mb-8 font-black uppercase tracking-widest">
+                                    <span class="material-icons-round text-4xl">lightbulb</span>
+                                    <span>Fakta Kilat</span>
+                                </div>
+                                <ul id="kids-facts-container" class="space-y-6"></ul>
+                            </div>
+                            <span
+                                class="material-icons-round absolute bottom-[-30px] right-[-30px] text-[180px] text-yellow-700/5 rotate-12">psychology</span>
+                        </div>
+                    </aside>
+                </main>
+            </div>
+
+            <!-- VIEW: QUIZ GAME -->
+            <div id="view-quiz"
+                class="hidden font-quiz bg-background-light min-h-screen flex flex-col items-center overflow-hidden w-full relative">
+                <nav class="w-full max-w-7xl px-10 py-8 flex items-center justify-between relative z-10">
+                    <div class="flex items-center gap-5">
+                        <button onclick="showView('summary')"
+                            class="bg-white p-4 rounded-full shadow-lg text-slate-400 hover:text-error active-scale transition-all border-2 border-slate-100">
+                            <span class="material-icons-round text-2xl font-bold">close</span>
+                        </button>
+                        <div>
+                            <h1 class="text-2xl font-black text-slate-800">Kuis 10 Soal</h1>
+                            <p id="quiz-subtitle" class="text-xs text-slate-500">Materi Bab</p>
+                        </div>
+                    </div>
+                    <div
+                        class="bg-secondary-quiz px-8 py-3 rounded-full text-white font-black shadow-xl border-b-4 border-orange-700">
+                        Skor: <span id="quiz-live-score">0</span>
+                    </div>
+                </nav>
+
+                <main class="w-full max-w-5xl px-6 md:px-10 py-4 flex flex-col flex-grow">
+                    <div class="mb-10">
+                        <div class="flex justify-between items-end mb-4">
+                            <span id="quiz-progress-text" class="text-primary-quiz font-black text-lg">Soal 1 /
+                                10</span>
+                        </div>
+                        <div class="w-full h-6 bg-slate-200/50 rounded-full p-1.5 shadow-inner border border-white">
+                            <div id="quiz-progress-bar"
+                                class="h-full bg-primary-quiz rounded-full transition-all duration-1000 shadow-md"
+                                style="width: 10%;"></div>
+                        </div>
+                    </div>
+                    <div
+                        class="bg-white rounded-[3.5rem] p-12 md:p-16 mb-10 border-b-[12px] border-primary-quiz/20 text-center relative shadow-2xl">
+                        <h2 id="quiz-question-text"
+                            class="text-2xl md:text-4xl font-black text-slate-800 leading-tight">Memuat Pertanyaan...
+                        </h2>
+                    </div>
+                    <div id="quiz-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-10"></div>
+                    <div class="mt-auto py-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div class="flex items-center gap-6">
+                            <div
+                                class="w-16 h-16 bg-secondary-quiz rounded-full overflow-hidden shadow-xl animate-bounce">
+                                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=wampi" loading="lazy"
+                                    decoding="async" class="w-full h-full object-cover" alt="Wampi Mascot">
+                            </div>
+                            <p id="quiz-feedback-bubble" class="text-sm font-bold italic text-slate-500">"Ayo Semangat,
+                                Juara!"</p>
+                        </div>
+                        <button id="btn-next-quiz" disabled onclick="nextQuestion()"
+                            class="w-full sm:w-auto bg-primary-quiz opacity-50 text-white px-16 py-5 rounded-2xl font-black text-2xl shadow-xl active-scale transition-all flex items-center justify-center gap-4">
+                            Lanjut <span class="material-icons-round">arrow_forward</span>
+                        </button>
+                    </div>
+                </main>
+            </div>
+
+            <!-- VIEW: QUIZ RESULT -->
+            <div id="view-quiz-result" class="hidden bg-background-light min-h-screen py-10 px-4 md:px-8 w-full">
+                <div class="max-w-4xl mx-auto space-y-12 pb-20">
+                    <div
+                        class="bg-white rounded-[5rem] shadow-2xl p-16 text-center border-b-[20px] border-primary/20 relative">
+                        <span
+                            class="inline-block px-10 py-3 bg-yellow-soft text-yellow-700 font-black rounded-full mb-6 uppercase tracking-[0.3em] text-sm shadow-md border-2 border-yellow-200">Laporan
+                            Belajar</span>
+                        <h1 id="result-title" class="text-5xl font-black text-slate-800 tracking-tight mb-12">Hebat!
+                        </h1>
+                        <div class="flex flex-col items-center justify-center mb-12">
+                            <div class="relative w-64 h-64">
+                                <svg class="w-full h-full -rotate-90">
+                                    <circle class="text-slate-100" cx="128" cy="128" r="100" fill="transparent"
+                                        stroke="currentColor" stroke-width="20"></circle>
+                                    <circle id="score-circle" class="text-yellow-dark transition-all duration-1000"
+                                        cx="128" cy="128" r="100" fill="transparent" stroke="currentColor"
+                                        stroke-width="20" stroke-dasharray="628" stroke-dashoffset="628"
+                                        stroke-linecap="round"></circle>
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span id="score-final-text" class="text-8xl font-black text-slate-800">0</span>
+                                    <span class="text-xl font-bold text-slate-400 uppercase tracking-widest">Skor</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                            <button onclick="generateGame()"
+                                class="bg-primary text-white font-black px-12 py-6 rounded-[2.5rem] flex items-center justify-center gap-4 shadow-2xl hover-lift active-scale text-2xl">
+                                <span class="material-icons-round text-3xl">refresh</span> Mulai Lagi
+                            </button>
+                            <button onclick="showView('dashboard')"
+                                class="bg-white border-4 border-slate-100 text-slate-500 font-black px-12 py-6 rounded-[2.5rem] flex items-center justify-center gap-4 hover:bg-slate-50 active-scale text-2xl">
+                                Ke Dashboard
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-[3rem] shadow-xl p-10 space-y-10">
+                        <h3 class="text-3xl font-black text-slate-800 flex items-center gap-4">
+                            <span class="material-icons-round text-primary text-4xl">fact_check</span>Penjelasan Materi
+                        </h3>
+                        <div id="quiz-review-container" class="space-y-10 font-kids"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: SLIDES -->
+            <div id="view-slides" class="hidden bg-slate-900 min-h-screen text-white p-10">
+                <header class="flex items-center justify-between mb-12">
+                    <button onclick="showView('summary')"
+                        class="flex items-center gap-2 text-primary font-black hover:translate-x-[-8px] transition-all bg-white px-6 py-3 rounded-2xl shadow-sm active-scale">
+                        <span class="material-icons-round">arrow_back</span> Kembali
+                    </button>
+                    <h2 class="text-3xl font-black text-primary uppercase">Draf Slide Presentasi</h2>
+                    <!-- Menu samping fitur slide (Mobile) -->
+                    <button id="floating-menu-btn-slides" onclick="toggleSidebar(true)"
+                        class="lg:hidden w-12 h-12 bg-white/10 text-white rounded-2xl shadow-sm border border-white/20 flex items-center justify-center active-scale transition-all">
+                        <span class="material-icons-round text-2xl">menu</span>
+                    </button>
+                </header>
+                <div id="slides-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-10 pb-20"></div>
+                <div class="mt-12 flex justify-center gap-6">
+                    <button onclick="copyAllSlides()"
+                        class="bg-primary px-8 py-4 rounded-2xl font-black shadow-xl active-scale">Salin Semua Isi
+                        Slide</button>
+                </div>
+            </div>
+
+            <!-- VIEW: GAME COMING SOON -->
+            <div id="view-game-coming-soon" class="hidden min-h-screen flex items-center justify-center p-8 w-full">
+                <div class="max-w-3xl w-full">
+                    <div
+                        class="bg-white rounded-[5rem] shadow-2xl p-12 md:p-20 text-center border-b-[20px] border-yellow-400 relative overflow-hidden">
+                        <span
+                            class="inline-block px-8 py-3 bg-yellow-soft text-yellow-700 font-black rounded-full mb-8 uppercase tracking-[0.3em] text-sm shadow-md border-2 border-yellow-200">Dalam
+                            Pengembangan</span>
+                        <h1 class="text-4xl md:text-6xl font-black text-slate-800 tracking-tight mb-6">Sabar Ya Juara!
+                            🚀</h1>
+                        <p class="text-lg md:text-xl text-slate-500 mb-12 leading-relaxed max-w-lg mx-auto">
+                            Fitur <span class="font-black text-primary">Game Kelas 4</span> sedang dirakit oleh Wampi.
+                            Tunggu kejutan selanjutnya!
+                        </p>
+                        <button onclick="showView('dashboard')"
+                            class="bg-slate-900 text-white font-black px-12 py-6 rounded-[2.5rem] flex items-center justify-center gap-4 shadow-2xl hover-lift active-scale text-2xl mx-auto border-4 border-slate-700">
+                            <span class="material-icons-round text-3xl">home</span> Kembali Beranda
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"
+        class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white px-10 py-5 rounded-full text-sm font-black shadow-2xl opacity-0 transition-all pointer-events-none z-[200]">
+        Berhasil!</div>
+
+    <script>
+        // MASUKKAN URL APP SCRIPT ANDA DI SINI (DARI LANGKAH 1)
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8-M6Xs1VptbEfZrzAA09lLlfEbLijK9n2bWFV9z8u_Fu3vA_i_WpOqoxsNujtVP5u/exec";
+
+        let state = {
+            view: 'login',
+            userName: '',
+            userSchool: '',
+            subject: null,
+            chapter: null,
+            summaryData: null,
+            quizData: [],
+            currentQ: 0,
+            score: 0,
+            answers: [],
+            userChoices: [],
+            currentSlides: [],
+            sidebarOpen: false
+        };
+
+        const subjectsData = {
+            'Bahasa Indonesia': {
+                icon: 'auto_stories', color: 'blue',
+                semesters: {
+                    1: [
+                        { bab: 1, title: 'Sudah Besar', points: ['Sifat Manusia & Karakter', 'Kalimat Transitif & Intransitif', 'Membaca Kamus'] },
+                        { bab: 2, title: 'Di Bawah Atap', points: ['Kata Dasar & Imbuhan', 'Kalimat Berunsur S-P-O-K', 'Paragraf Deskripsi'] },
+                        { bab: 3, title: 'Lihat Sekitar', points: ['Rambu Lalu Lintas', 'Paragraf Argumentasi', 'Menyusun Denah Lokasi'] },
+                        { bab: 4, title: 'Meliuk dan Menerjang', points: ['Ide Pokok & Pendukung', 'Wawancara Tokoh', 'Majas Personifikasi'] }
+                    ],
+                    2: [
+                        { bab: 5, title: 'Bertukar atau Membayar', points: ['Sejarah Uang & Alat Tukar', 'Teks Prosedur Membuat Celengan', 'Menabung di Bank'] },
+                        { bab: 6, title: 'Satu Titik', points: ['Keindahan Bentang Alam', 'Menulis Puisi', 'Laporan Perjalanan'] },
+                        { bab: 7, title: 'Asal Usul', points: ['Nenek Moyang Bangsa', 'Kata Depan & Kata Hubung', 'Narasi Sejarah'] },
+                        { bab: 8, title: 'Sehatlah Ragaku', points: ['Tips Menjaga Kesehatan', 'Menulis Surat Resmi', 'Aktivitas Olahraga'] }
+                    ]
+                }
+            },
+            'Matematika': {
+                icon: 'calculate', color: 'green',
+                semesters: {
+                    1: [
+                        { bab: 1, title: 'Bilangan Cacah Sampai 10.000', points: ['Membaca & Menulis Bilangan', 'Nilai Tempat & Komposisi', 'Operasi Penjumlahan & Pengurangan'] },
+                        { bab: 2, title: 'Pecahan', points: ['Pecahan Senilai', 'Pecahan Desimal', 'Membandingkan Pecahan'] },
+                        { bab: 3, title: 'Pola Gambar & Pola Bilangan', points: ['Pola Gambar Membesar', 'Pola Bilangan Naik/Turun', 'Menentukan Suku Berikutnya'] }
+                    ],
+                    2: [
+                        { bab: 4, title: 'Pengukuran Luas & Volume', points: ['Satuan Luas Tidak Baku', 'Mengukur Volume dengan Gelas Ukur', 'Hubungan Satuan Panjang'] },
+                        { bab: 5, title: 'Bangun Datar', points: ['Sifat Segitiga & Segiempat', 'Komposisi Bangun Datar', 'Dekomposisi Bangun Datar'] },
+                        { bab: 6, title: 'Piktogram & Diagram Batang', points: ['Mengumpulkan Data', 'Menyajikan dalam Piktogram', 'Membaca Diagram Batang'] }
+                    ]
+                }
+            },
+            'IPAS': {
+                icon: 'biotech', color: 'cyan',
+                semesters: {
+                    1: [
+                        { bab: 1, title: 'Tumbuhan, Sumber Kehidupan', points: ['Bagian Tubuh Tumbuhan', 'Proses Fotosintesis', 'Penyebaran Biji'] },
+                        { bab: 2, title: 'Wujud Zat & Perubahannya', points: ['Massa & Volume', 'Mencair, Membeku, Menguap', 'Perubahan Wujud Akibat Panas'] },
+                        { bab: 3, title: 'Gaya di Sekitar Kita', points: ['Gaya Otot & Gaya Gesek', 'Gaya Magnet & Elastis', 'Gaya Gravitasi'] },
+                        { bab: 4, title: 'Mengubah Bentuk Energi', points: ['Energi Potensial & Kinetik', 'Hukum Kekekalan Energi', 'Energi Alternatif'] }
+                    ],
+                    2: [
+                        { bab: 5, title: 'Cerita Tentang Daerahku', points: ['Sejarah Lokal Daerah', 'Tokoh Pejuang Daerah', 'Kearifan Lokal'] },
+                        { bab: 6, title: 'Indonesiaku Kaya Budaya', points: ['Ragam Suku & Budaya', 'Pakaian & Rumah Adat', 'Menghargai Perbedaan'] },
+                        { bab: 7, title: 'Keperluan Kita sehari-hari', points: ['Barang & Jasa', 'Pasar & Alat Pembayaran', 'Kebutuhan & Keinginan'] },
+                        { bab: 8, title: 'Masyarakat yang Beradab', points: ['Norma di Masyarakat', 'Adat Istiadat', 'Peraturan Sekolah'] }
+                    ]
+                }
+            },
+            'Bahasa Inggris': {
+                icon: 'translate', color: 'purple',
+                semesters: {
+                    1: [
+                        { bab: 1, title: 'What are you doing?', points: ['Action Verbs (ing)', 'Present Activities', 'Classroom Actions'] },
+                        { bab: 2, title: 'There are 67 English books', points: ['Numbers 50-100', 'Quantity of Items', 'Naming School Supplies'] },
+                        { bab: 3, title: 'My Living Room', points: ['Rooms in House', 'Furniture Names', 'Daily Routine in House'] }
+                    ],
+                    2: [
+                        { bab: 7, title: 'I can Hollow the Balloon', points: ['Modal Verb Can/Cannot', 'Describing Abilities', 'Sports Vocabulary'] },
+                        { bab: 11, title: 'How Do You Go to School?', points: ['Transportation Types', 'Prepositions of Movement', 'Asking for Methods'] }
+                    ]
+                }
+            },
+            'Pendidikan Pancasila': {
+                icon: 'verified_user', color: 'red',
+                semesters: {
+                    1: [
+                        { bab: 1, title: 'Pancasila Sebagai Nilai Kehidupan', points: ['Sejarah Perumusan Pancasila', 'Nilai Ketuhanan & Kemanusiaan', 'Penerapan Sila di Sekolah'] },
+                        { bab: 2, title: 'Konstitusi & Norma Masyarakat', points: ['Norma Agama & Hukum', 'Hak & Kewajiban Anak', 'Pentingnya Musyawarah'] }
+                    ],
+                    2: [
+                        { bab: 3, title: 'Jati Diri dalam Kebinekaan', points: ['Keragaman Suku Bangsa', 'Menghargai Budaya Lain', 'Semboyan Bhinneka Tunggal Ika'] },
+                        { bab: 4, title: 'Negaraku Indonesia', points: ['Wilayah NKRI', 'Cinta Tanah Air', 'Sumpah Pemuda'] },
+                        { bab: 5, title: 'Pola Hidup Gotong Royong', points: ['Manfaat Kerja Sama', 'Kegiatan Bersama di Desa', 'Solidaritas Sosial'] }
+                    ]
+                }
+            },
+            'Agama Islam (PAI)': {
+                icon: 'mosque', color: 'amber',
+                semesters: {
+                    1: [
+                        { bab: 1, title: 'Al-Hujurat Ayat 13', points: ['Membaca Surah', 'Pesan Keragaman', 'Hadis Tentang Sesama'] },
+                        { bab: 2, title: 'Teladan Asmaul Husna', points: ['Al-Malik & Al-Aziz', 'Al-Quddus & As-Salam', 'Al-Mu’min'] },
+                        { bab: 3, title: 'Indahnya Saling Menghargai', points: ['Sikap Toleransi', 'Pentingnya Silaturahmi', 'Kebaikan Antar Umat'] }
+                    ],
+                    2: [
+                        { bab: 4, title: 'Menyambut Usia Balig', points: ['Tanda Balig Pria & Wanita', 'Kewajiban Setelah Balig', 'Adab Bersuci'] },
+                        { bab: 5, title: 'Kisah Hijrah Nabi ke Madinah', points: ['Sebab Hijrah', 'Peristiwa di Gua Tsur', 'Membangun Masjid Nabawi'] }
+                    ]
+                }
+            },
+            'PJOK': {
+                icon: 'sports_soccer', color: 'orange',
+                semesters: {
+                    1: [
+                        { bab: 1, title: 'Permainan Bola Besar', points: ['Variasi Menendang Bola', 'Gerak Dasar Lokomotor', 'Kerja Sama Tim'] },
+                        { bab: 2, title: 'Permainan Bola Kecil', points: ['Melempar Bola Kasti', 'Teknik Memukul Bola', 'Aturan Permainan Kasti'] }
+                    ],
+                    2: [
+                        { bab: 5, title: 'Aktivitas Senam Lantai', points: ['Guling Depan & Belakang', 'Keseimbangan Statis', 'Kelenturan Tubuh'] },
+                        { bab: 8, title: 'Pola Hidup Sehat', points: ['Bahaya Narkoba & Rokok', 'Gizi Seimbang', 'Istirahat Cukup'] }
+                    ]
+                }
+            }
+        };
+
+        // UI HELPERS
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                toast.classList.remove('opacity-100');
+            }, 3000);
+        }
+
+        function toggleSidebar(show) {
+            state.sidebarOpen = show;
+            const sidebar = document.getElementById('sidebar-global');
+            const overlay = document.getElementById('sidebar-overlay');
+            const mainContent = document.getElementById('main-scroll');
+
+            // Pilih semua tombol menu di berbagai view
+            const menuBtns = [
+                document.getElementById('floating-menu-btn'),
+                document.getElementById('floating-menu-btn-subject'),
+                document.getElementById('floating-menu-btn-summary'),
+                document.getElementById('floating-menu-btn-slides')
+            ];
+
+            if (show) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                menuBtns.forEach(btn => btn?.classList.add('lg:hidden'));
+
+                if (window.innerWidth >= 1024) {
+                    mainContent.style.marginLeft = "320px";
+                }
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                menuBtns.forEach(btn => btn?.classList.remove('lg:hidden'));
+
+                if (window.innerWidth >= 1024) {
+                    mainContent.style.marginLeft = "0";
+                }
+            }
+        }
+
+        function toggleLoader(show, text = "") {
+            const loader = document.getElementById('global-loader');
+            const loaderText = document.getElementById('loader-text');
+            loaderText.innerText = text;
+            if (show) loader.classList.remove('hidden'); else loader.classList.add('hidden');
+        }
+
+        function showView(viewId) {
+            state.view = viewId;
+            const views = ['login', 'dashboard', 'subject', 'summary', 'quiz', 'quiz-result', 'slides', 'game-coming-soon'];
+            views.forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+            const mainApp = document.getElementById('main-app');
+            const loginPage = document.getElementById('view-login');
+
+            if (viewId === 'login') {
+                loginPage.classList.remove('hidden');
+                mainApp.classList.add('hidden');
+            } else {
+                loginPage.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+
+                if (window.innerWidth < 1024) {
+                    toggleSidebar(false);
+                }
+            }
+            document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cleanJSONResponse(text) {
+            let cleaned = text.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+            const start = cleaned.search(/[\{\[]/);
+            const end = Math.max(cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']'));
+            if (start !== -1 && end !== -1 && end > start) {
+                return cleaned.substring(start, end + 1);
+            }
+            return cleaned;
+        }
+
+        let currentProviderIndex = 0;
+
+        async function callAI(promptText, isJson = true) {
+            const providers = [
+                {
+                    name: "Mistral AI",
+                    url: "https://api.mistral.ai/v1/chat/completions",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer vagMM9A4A2hSWjWZUH623i94Oh8qs2b2"
+                    },
+                    body: (text) => JSON.stringify({
+                        model: "mistral-small-latest",
+                        messages: [{ role: "user", content: text }]
+                    }),
+                    parse: (res) => res.choices[0].message.content
+                },
+                {
+                    name: "DeepSeek AI",
+                    url: "https://api.deepseek.com/chat/completions",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer sk-bf17a6b020c64aca863f2e28fec4fc63"
+                    },
+                    body: (text) => JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: [{ role: "user", content: text }]
+                    }),
+                    parse: (res) => res.choices[0].message.content
+                },
+                {
+                    name: "Claude AI",
+                    url: "https://api.anthropic.com/v1/messages",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-api-key": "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",
+                        "anthropic-version": "2023-06-01",
+                        "anthropic-dangerous-direct-browser-access": "true"
+                    },
+                    body: (text) => JSON.stringify({
+                        model: "claude-3-haiku-20240307",
+                        max_tokens: 1024,
+                        messages: [{ role: "user", content: text }]
+                    }),
+                    parse: (res) => res.content[0].text
+                },
+                {
+                    name: "Moonshot AI",
+                    url: "https://api.moonshot.cn/v1/chat/completions",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer sk-vynxdCDrb6Aa5DyJ9pI583VRvBSbyFnl8uyM0VKkSzB1VPIt"
+                    },
+                    body: (text) => JSON.stringify({
+                        model: "moonshot-v1-8k",
+                        messages: [{ role: "user", content: text }]
+                    }),
+                    parse: (res) => res.choices[0].message.content
+                }
+            ];
+
+            let retries = 0;
+            while (retries < providers.length * 2) {
+                const provider = providers[currentProviderIndex];
+                console.log(`Menghubungi ${provider.name}...`);
+                try {
+                    const response = await fetch(provider.url, {
+                        method: 'POST',
+                        headers: provider.headers,
+                        body: provider.body(promptText)
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        let text = provider.parse(data);
+                        if (isJson) {
+                            return cleanJSONResponse(text);
+                        }
+                        return text;
+                    } else {
+                        console.warn(`Provider ${provider.name} gagal (${response.status}). Mencoba provider lain...`);
+                        currentProviderIndex = (currentProviderIndex + 1) % providers.length;
+                    }
+                } catch (e) {
+                    console.error(`Error dengan ${provider.name}:`, e);
+                    currentProviderIndex = (currentProviderIndex + 1) % providers.length;
+                }
+                retries++;
+                await new Promise(r => setTimeout(r, 1000));
+            }
+            throw new Error("Semua provider AI gagal.");
+        }
+
+        // APP LOGIC
+        function handleLogin(e) {
+            e.preventDefault();
+            state.userName = document.getElementById('login-name').value;
+            state.userSchool = document.getElementById('login-school').value;
+
+            // Simpan ke localStorage
+            localStorage.setItem('wampi_k4_userName', state.userName);
+            localStorage.setItem('wampi_k4_userSchool', state.userSchool);
+
+            toggleLoader(true, "Menyiapkan petualangan Kelas 4...");
+            setTimeout(() => {
+                toggleLoader(false);
+                document.getElementById('display-user-name').innerText = state.userName;
+                document.getElementById('dashboard-welcome').innerText = `Halo, ${state.userName}! 👋`;
+                document.getElementById('dashboard-school-name').innerText = state.userSchool;
+                showView('dashboard');
+
+                if (window.innerWidth >= 1024) toggleSidebar(true);
+            }, 1000);
+        }
+
+        function handleLogout() {
+            toggleLoader(true, "Keluar...");
+
+            // Hapus dari localStorage
+            localStorage.removeItem('wampi_k4_userName');
+            localStorage.removeItem('wampi_k4_userSchool');
+
+            setTimeout(() => {
+                toggleLoader(false);
+                showView('login');
+            }, 800);
+        }
+
+        function renderDashboard() {
+            const grid = document.getElementById('subject-grid');
+            grid.innerHTML = Object.entries(subjectsData).map(([name, data]) => `
+                <div class="group bg-white p-8 rounded-[2rem] shadow-xl hover-lift cursor-pointer border-b-[8px] border-${data.color}-200" onclick="selectSubject('${name}')">
+                    <div class="w-16 h-16 bg-${data.color}-100 rounded-2xl flex items-center justify-center mb-6">
+                        <span class="material-icons-round text-${data.color}-600 text-4xl">${data.icon}</span>
+                    </div>
+                    <h4 class="text-xl font-black mb-1 text-slate-800">${name}</h4>
+                    <p class="text-slate-500 text-sm mb-6">Kurikulum Merdeka Kelas 4.</p>
+                    <button class="w-full bg-${data.color}-500 text-white py-3 rounded-xl font-black text-sm">
+                        Pilih Mata Pelajaran
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function selectSubject(name) {
+            state.subject = name;
+            const data = subjectsData[name];
+            document.getElementById('subject-detail-title').innerText = name;
+            document.getElementById('subject-icon').innerText = data.icon;
+            document.getElementById('subject-icon-bg').className = `w-28 h-28 bg-${data.color}-100 rounded-[2.5rem] flex items-center justify-center shadow-inner`;
+            document.getElementById('subject-icon').className = `material-icons-round text-${data.color}-600 text-7xl`;
+
+            const renderChapters = (sem) => (data.semesters[sem] || []).map((c, i) => `
+                <div class="bg-white p-6 rounded-3xl border-2 border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-${data.color}-400 transition-all">
+                    <div>
+                        <div class="flex items-center gap-3 mb-2">
+                             <span class="bg-${data.color}-50 text-${data.color}-600 font-black px-3 py-1 rounded-lg text-xs">BAB ${c.bab || (i + 1)}</span>
+                        </div>
+                        <h3 class="font-black text-slate-800 text-lg">${c.title}</h3>
+                        <p class="text-xs text-slate-400 mt-1">${c.points.slice(0, 2).join(', ')}...</p>
+                    </div>
+                    <button onclick="generateSummaryByIndex(${sem}, ${i})" class="bg-${data.color}-500 text-white px-6 py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2 active-scale shadow-lg">
+                        <span class="material-icons-round text-base">auto_awesome</span> Pelajari
+                    </button>
+                </div>`).join('');
+
+            document.getElementById('chapters-sem-1').innerHTML = renderChapters(1);
+            document.getElementById('chapters-sem-2').innerHTML = renderChapters(2);
+            showView('subject');
+        }
+
+        async function generateSummaryByIndex(sem, index) {
+            const bab = subjectsData[state.subject].semesters[sem][index];
+            state.chapter = bab.title;
+            toggleLoader(true, "Wampi sedang merangkum bab ini...");
+            const prompt = `Rangkum materi Kelas 4 Bab "${bab.title}" Mapel "${state.subject}" (Kurikulum Merdeka). Berikan penjelasan yang sangat detail dan panjang untuk setiap poin penting dalam field 'deskripsi', gunakan bahasa yang sangat mudah dipahami anak SD seolah-olah sedang bercerita. JSON: {
+                "poin_penting": [{"ikon": "school", "judul": "...", "deskripsi": "..."}],
+                "fakta_kilat": ["fakta 1", "fakta 2"],
+                "kata_kunci": ["keyword1", "keyword2"]
+            }`;
+            try {
+                const res = await callAI(prompt);
+                state.summaryData = JSON.parse(res);
+                displaySummary();
+                showView('summary');
+            } catch (e) { showToast("Gagal merangkum."); } finally { toggleLoader(false); }
+        }
+
+        function displaySummary() {
+            document.getElementById('kids-subject-label').innerText = state.subject;
+            document.getElementById('kids-chapter-title').innerText = state.chapter;
+            document.getElementById('kids-points-container').innerHTML = (state.summaryData.poin_penting || []).map(p => `
+                <div class="group hover:translate-x-2 transition-transform duration-300 pb-6 border-b border-primary/5 last:border-0 font-kids">
+                    <div class="flex items-center gap-4 mb-4 font-kids">
+                        <div class="flex-shrink-0 w-8 h-8 md:w-10 md:h-10 bg-primary rounded-full flex items-center justify-center shadow-md shadow-primary/20 font-kids">
+                            <div class="w-3 h-3 bg-white rounded-full font-kids"></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 font-kids">${p.judul}</h3>
+                    </div>
+                    <p class="text-slate-600 leading-relaxed text-justify text-md font-kids">
+                        ${p.deskripsi}
+                    </p>
+                </div>`).join('');
+            document.getElementById('kids-facts-container').innerHTML = (state.summaryData.fakta_kilat || []).map(f => `
+                <li class="bg-white/60 p-4 rounded-xl text-md font-semibold text-slate-700 flex gap-3 font-kids items-start">
+                    <div class="flex-shrink-0 w-2 h-2 bg-black rounded-full mt-2 font-kids"></div>
+                    <span class="text-justify leading-relaxed font-kids">${f}</span>
+                </li>`).join('');
+        }
+
+        async function generateGame() {
+            toggleLoader(true, "Menyiapkan kuis 10 soal...");
+            const prompt = `Buat 10 soal PG materi "${state.chapter}" Mapel "${state.subject}" Kelas 4. JSON: {"questions": [{"q": "...", "options": ["...", "...", "...", "..."], "correct": 0, "feedback": "..."}]}`;
+            try {
+                const res = await callAI(prompt);
+                state.quizData = JSON.parse(res).questions;
+                state.currentQ = 0; state.score = 0; state.answers = []; state.userChoices = [];
+                showView('quiz');
+                document.getElementById('quiz-subtitle').innerText = state.chapter;
+                showQuestion();
+            } catch (e) { showToast("Gagal membuat kuis."); }
+            finally { toggleLoader(false); }
+        }
+
+        function showQuestion() {
+            const q = state.quizData[state.currentQ];
+            document.getElementById('quiz-live-score').innerText = state.score;
+            document.getElementById('quiz-progress-text').innerText = `Soal ${state.currentQ + 1} / 10`;
+            document.getElementById('quiz-progress-bar').style.width = `${(state.currentQ + 1) * 10}%`;
+            document.getElementById('quiz-question-text').innerText = q.q;
+            document.getElementById('btn-next-quiz').disabled = true;
+            document.getElementById('btn-next-quiz').classList.add('opacity-50');
+            const grid = document.getElementById('quiz-options-grid');
+            grid.innerHTML = q.options.map((opt, i) => `<button onclick="handleAnswer(${i})" class="option-button bg-white p-6 rounded-2xl flex items-center gap-4 text-slate-700 text-left shadow-md border-b-4 border-slate-100 hover:border-primary-quiz transition-all active-scale text-md font-bold"><div class="w-10 h-10 flex-shrink-0 bg-primary-quiz/10 rounded-lg flex items-center justify-center font-black text-primary-quiz">${String.fromCharCode(65 + i)}</div>${opt}</button>`).join('');
+        }
+
+        function handleAnswer(idx) {
+            const q = state.quizData[state.currentQ];
+            const buttons = document.querySelectorAll('.option-button');
+            buttons.forEach(btn => btn.disabled = true);
+            const isCorrect = (idx === q.correct);
+            state.userChoices.push(idx);
+            if (isCorrect) {
+                state.score += 10;
+                buttons[idx].className = "option-button bg-success p-6 rounded-2xl flex items-center gap-4 text-white text-left shadow-xl border-b-4 border-green-600 scale-[1.02] font-bold";
+                document.getElementById('quiz-feedback-bubble').innerText = `"Bagus! Jawabanmu Tepat!"`;
+            } else {
+                buttons[idx].className = "option-button bg-error p-6 rounded-2xl flex items-center gap-4 text-white text-left shadow-xl border-b-4 border-red-600 font-bold";
+                buttons[q.correct].className = "option-button bg-success p-6 rounded-2xl flex items-center gap-4 text-white text-left shadow-lg border-b-4 border-green-600 font-bold";
+                document.getElementById('quiz-feedback-bubble').innerText = `"Hampir! Jawabannya ${String.fromCharCode(65 + q.correct)}."`;
+            }
+            state.answers.push(isCorrect);
+            document.getElementById('btn-next-quiz').disabled = false;
+            document.getElementById('btn-next-quiz').classList.remove('opacity-50');
+        }
+
+        function nextQuestion() { (state.currentQ < 9) ? (state.currentQ++, showQuestion()) : showResult(); }
+
+        function showResult() {
+            showView('quiz-result');
+            document.getElementById('score-final-text').innerText = state.score;
+            document.getElementById('score-circle').style.strokeDashoffset = 628 - (628 * state.score / 100);
+            document.getElementById('result-title').innerText = state.score >= 80 ? "Hebat Sekali! 🌟" : state.score >= 50 ? "Bagus! Terus Belajar!" : "Tetap Semangat! 💪";
+            const review = document.getElementById('quiz-review-container');
+            review.innerHTML = state.quizData.map((q, i) => `
+                <div class="p-6 rounded-3xl border-2 ${state.answers[i] ? 'border-success/20 bg-success/5' : 'border-error/20 bg-error/5'}">
+                    <p class="font-black text-slate-800 text-lg mb-2">${i + 1}. ${q.q}</p>
+                    <p class="text-sm font-bold ${state.answers[i] ? 'text-success' : 'text-error'}">Pilihanmu: ${String.fromCharCode(65 + state.userChoices[i])}. ${q.options[state.userChoices[i]]}</p>
+                    ${!state.answers[i] ? `<p class="text-sm text-success font-bold">Benar: ${String.fromCharCode(65 + q.correct)}. ${q.options[q.correct]}</p>` : ''}
+                </div>`).join('');
+
+            // KIRIM DATA KE SPREADSHEET
+            sendDataToSpreadsheet();
+        }
+
+        // FUNGSI KIRIM DATA KE SPREADSHEET
+        async function sendDataToSpreadsheet() {
+            // Cek apakah URL script sudah diisi
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_URL")) {
+                console.warn("URL Google Script belum diisi!");
+                return;
+            }
+
+            const correctCount = state.answers.filter(a => a).length;
+            const incorrectCount = state.answers.length - correctCount;
+
+            const payload = {
+                nama: state.userName,
+                sekolah: state.userSchool,
+                mapel: state.subject,
+                bab: state.chapter,
+                nilai: state.score,
+                benar: correctCount,
+                salah: incorrectCount
+            };
+
+            try {
+                // Gunakan mode no-cors karena Apps Script redirect
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                console.log("Data terkirim ke Spreadsheet!");
+            } catch (error) {
+                console.error("Gagal mengirim data:", error);
+            }
+        }
+
+        async function generatePresentasi() {
+            toggleLoader(true, "AI sedang menyusun slide...");
+            const prompt = `Ubah materi "${state.chapter}" Mapel "${state.subject}" menjadi 5 draf slide presentasi kreatif anak SD. JSON: [{"no":1,"title":"...","content":"..."}]`;
+            try {
+                const res = await callAI(prompt);
+                state.currentSlides = JSON.parse(res);
+                document.getElementById('slides-list-container').innerHTML = state.currentSlides.map(s => `
+                    <div class="bg-slate-800 p-8 rounded-[2.5rem] border-2 border-slate-700">
+                        <span class="inline-block px-4 py-1 bg-primary/20 text-primary font-black rounded-full text-[10px] mb-6">SLIDE ${s.no}</span>
+                        <h3 class="text-2xl font-black mb-4 text-white">${s.title}</h3>
+                        <div class="text-slate-400 text-lg leading-relaxed">${s.content}</div>
+                    </div>
+                `).join('');
+                showView('slides');
+            } catch (e) { showToast("Gagal menyusun slide."); } finally { toggleLoader(false); }
+        }
+
+        function copyAllSlides() {
+            let fullText = `Draf Slide: ${state.chapter}\n\n`;
+            state.currentSlides.forEach(s => { fullText += `SLIDE ${s.no}: ${s.title}\n${s.content}\n\n`; });
+            const textarea = document.createElement('textarea');
+            textarea.value = fullText; document.body.appendChild(textarea);
+            textarea.select(); document.execCommand('copy'); document.body.removeChild(textarea);
+            showToast("Berhasil disalin!");
+        }
+
+        // DATE DISPLAY
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date-display').innerText = new Date().toLocaleDateString('id-ID', dateOptions);
+
+        window.onload = () => {
+            updateScale();
+            renderDashboard();
+
+            // Cek localStorage saat halaman dimuat
+            const savedName = localStorage.getItem('wampi_k4_userName');
+            const savedSchool = localStorage.getItem('wampi_k4_userSchool');
+
+            if (savedName && savedSchool) {
+                state.userName = savedName;
+                state.userSchool = savedSchool;
+                document.getElementById('display-user-name').innerText = state.userName;
+                document.getElementById('dashboard-welcome').innerText = `Halo, ${state.userName}! 👋`;
+                document.getElementById('dashboard-school-name').innerText = state.userSchool;
+                showView('dashboard');
+                if (window.innerWidth >= 1024) toggleSidebar(true);
+            } else {
+                showView('login');
+            }
+        };
+
+        function updateScale() {
+            const width = window.innerWidth;
+            if (width >= 3840) {
+                document.documentElement.style.setProperty('--base-font-size', '32px');
+            } else if (width >= 1920) {
+                document.documentElement.style.setProperty('--base-font-size', '20px');
+            } else {
+                document.documentElement.style.setProperty('--base-font-size', '16px');
+            }
+        }
+
+        window.addEventListener('resize', updateScale);
+    </script>
+</body>
+
+</html>

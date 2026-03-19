@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html class="dark" lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROBOT WAMPI - Media Digital SD Kelas 4, 5, & 6</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00e5ff",
+                        "primary-dark": "#00b8cc",
+                        "background-dark": "#1a202c", /* Latar lebih terang sedikit dari hitam pekat untuk clay */
+                        "clay-surface": "#2d3748", /* Warna dasar elemen clay */
+                        "clay-light": "#3f4d63", /* Highlight clay */
+                        "clay-shadow": "#1a202c", /* Shadow clay */
+                        "accent-orange": "#ff9100",
+                        "accent-cyan": "#00e5ff",
+                        "accent-yellow": "#ffd600",
+                        "accent-purple": "#8b5cf6",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "2xl": "4rem", /* Radius lebih besar untuk clay */
+                        "full": "9999px"
+                    },
+                    screens: {
+                        'xs': '475px',
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        :root {
+            --ifp-scale: 1;
+            --base-font-size: 16px;
+        }
+
+        @media (min-width: 1920px) {
+            :root {
+                --base-font-size: 20px;
+            }
+        }
+
+        @media (min-width: 3840px) {
+            :root {
+                --base-font-size: 32px;
+            }
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background-color: #1a202c;
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            font-size: var(--base-font-size);
+            width: 100vw;
+            min-height: 100vh;
+        }
+
+        /* Essential Reset for IFP */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Gaya Claymorphism untuk Kartu */
+        .clay-card {
+            background: #2d3748;
+            /* Slate-700-ish */
+            border-radius: 40px;
+            /* Sangat bulat */
+            /* Kunci Clay: Shadow ganda (terang di kiri atas, gelap di kanan bawah) */
+            box-shadow:
+                15px 15px 30px #1a202c,
+                -15px -15px 30px #404e66;
+            border: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Efek Hover Clay */
+        .group:hover .clay-card,
+        .clay-card:hover {
+            transform: translateY(-5px);
+            box-shadow:
+                20px 20px 40px #171c26,
+                -20px -20px 40px #43526a;
+        }
+
+        /* Gaya Claymorphism untuk Tombol */
+        .clay-btn-primary {
+            background: #00e5ff;
+            color: #0f172a;
+            border-radius: 50px;
+            box-shadow:
+                6px 6px 12px #1c2431,
+                -6px -6px 12px #3e4c60;
+            transition: all 0.2s ease;
+            font-weight: 800;
+            min-height: 60px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clay-btn-primary:active {
+            /* Efek tekan (inset shadow) */
+            box-shadow:
+                inset 4px 4px 8px #00acc0,
+                inset -4px -4px 8px #00ffff;
+            transform: scale(0.98);
+        }
+
+        .clay-btn-secondary {
+            background: #2d3748;
+            color: #00e5ff;
+            border-radius: 50px;
+            box-shadow:
+                6px 6px 12px #1a202c,
+                -6px -6px 12px #404e66;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            min-height: 60px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clay-btn-secondary:active {
+            box-shadow:
+                inset 6px 6px 12px #1a202c,
+                inset -6px -6px 12px #404e66;
+            transform: scale(0.98);
+        }
+
+        /* Icon Circle Clay */
+        .clay-icon-circle {
+            background: #2d3748;
+            border-radius: 50%;
+            box-shadow:
+                inset 5px 5px 10px #1a202c,
+                inset -5px -5px 10px #404e66;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Input Clay (Inset) */
+        .clay-input {
+            background: #2d3748;
+            border: none;
+            border-radius: 20px;
+            box-shadow:
+                inset 5px 5px 10px #1a202c,
+                inset -5px -5px 10px #404e66;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .clay-input:focus {
+            outline: none;
+            box-shadow:
+                inset 8px 8px 16px #171c26,
+                inset -8px -8px 16px #43526a,
+                0 0 0 2px #00e5ff;
+        }
+
+        .blob-bg {
+            position: absolute;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.4;
+            /* Sedikit dikurangi agar clay pop out */
+            border-radius: 50%;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(26, 32, 44, 0.85);
+            /* Latar modal gelap solid */
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .mobile-menu {
+            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        .mobile-menu.open {
+            max-height: 500px;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-background-dark text-slate-100 font-display transition-colors duration-300 overflow-x-hidden p-0 m-0">
+
+    <!-- Latar Belakang Digital (Tetap ada tapi lebih soft) -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="blob-bg bg-accent-cyan w-[300px] h-[300px] md:w-[600px] md:h-[600px] -top-32 -left-32 opacity-20">
+        </div>
+        <div
+            class="blob-bg bg-accent-orange w-[250px] h-[250px] md:w-[500px] md:h-[500px] top-1/4 -right-24 md:-right-32 opacity-20 mix-blend-screen">
+        </div>
+        <div
+            class="blob-bg bg-accent-yellow w-[200px] h-[200px] md:w-[400px] md:h-[400px] bottom-0 left-1/4 opacity-10">
+        </div>
+    </div>
+
+    <!-- Navigasi Responsive (Clay Style) -->
+    <nav class="sticky top-0 z-50 px-4 md:px-6 py-4">
+        <div class="max-w-7xl mx-auto clay-card px-6 py-3 relative z-50 !rounded-full">
+            <!-- !rounded-full untuk nav bar -->
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <span class="text-lg md:text-xl font-extrabold tracking-tight text-white drop-shadow-md">ROBOT <span
+                            class="text-primary">WAMPI</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center gap-8 font-medium text-sm lg:text-base text-slate-300">
+                    <a class="hover:text-primary transition-all hover:scale-105" href="#hero">Beranda</a>
+                    <a class="hover:text-primary transition-all hover:scale-105" href="#tingkatan">Pilih Kelas</a>
+                    <a class="hover:text-primary transition-all hover:scale-105" href="#konsultasi">Konsultasi &
+                        Informasi</a>
+                </div>
+
+                <!-- Desktop CTA Button -->
+                <div class="hidden md:flex items-center gap-4">
+                    <button class="clay-btn-primary px-6 py-2.5 text-sm lg:text-base">Mulai Belajar</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()"
+                    class="md:hidden clay-btn-secondary p-2 focus:outline-none w-10 h-10 flex items-center justify-center">
+                    <span class="material-icons-round text-2xl">menu</span>
+                </button>
+            </div>
+
+            <!-- Mobile Menu Dropdown -->
+            <div id="mobileMenu" class="mobile-menu md:hidden mt-4 flex flex-col gap-3 items-center text-center pb-2">
+                <div class="w-full h-0.5 bg-slate-700/50 rounded-full"></div>
+                <a class="font-medium text-slate-300 hover:text-primary w-full py-2 bg-slate-700/20 rounded-xl"
+                    onclick="toggleMobileMenu()" href="#hero">Beranda</a>
+                <a class="font-medium text-slate-300 hover:text-primary w-full py-2 bg-slate-700/20 rounded-xl"
+                    onclick="toggleMobileMenu()" href="#tingkatan">Pilih Kelas</a>
+                <a class="font-medium text-slate-300 hover:text-primary w-full py-2 bg-slate-700/20 rounded-xl"
+                    onclick="toggleMobileMenu()" href="#konsultasi">Konsultasi & Informasi</a>
+                <button class="clay-btn-primary w-full mt-2 px-6 py-3" onclick="toggleMobileMenu()">Mulai
+                    Belajar</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Bagian Hero -->
+    <header id="hero" class="relative pt-8 md:pt-12 pb-16 md:pb-24 px-4 md:px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+            <!-- Text Content -->
+            <div class="space-y-6 md:space-y-8 text-center lg:text-left order-2 lg:order-1">
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 rounded-full font-bold text-xs md:text-sm shadow-[inset_2px_2px_4px_#1a202c,inset_-2px_-2px_4px_#404e66] text-accent-cyan">
+                    <span class="material-icons-round text-sm">smart_toy</span>
+                    <span>Aplikasi Media Digital SD Kreatif</span>
+                </div>
+
+                <div class="space-y-2">
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight text-white drop-shadow-lg">
+                        Media Digital Interaktif
+                        <span class="text-primary block sm:inline">ROBOT WAMPI</span>
+                    </h1>
+                </div>
+
+                <p
+                    class="text-base sm:text-lg md:text-xl text-slate-400 leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
+                    Dapatkan akses ke materi rangkuman, game edukasi, dan slide presentasi menarik yang dirancang khusus
+                    untuk siswa Kelas 4, 5, dan 6 SD bersama ROBOT WAMPI.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <a href="#tingkatan"
+                        class="clay-btn-primary px-8 py-4 flex items-center justify-center gap-2 text-lg">
+                        Pilih Tingkatan Kelas
+                        <span class="material-icons-round">arrow_downward</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Image Content -->
+            <div class="relative order-1 lg:order-2 flex justify-center">
+                <div class="relative z-10 w-full max-w-sm mx-auto lg:max-w-md">
+                    <!-- Efek cahaya di belakang robot -->
+                    <div class="absolute inset-0 bg-accent-cyan/20 blur-3xl rounded-full scale-75"></div>
+                    <img alt="Robot Wampi Media Digital" loading="lazy" decoding="async"
+                        class="w-full h-auto object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:scale-105 transition-transform duration-500 relative z-10"
+                        src="https://images2.imgbox.com/10/8d/DMQZXCOq_o.png" />
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bagian Tingkatan Kelas -->
+    <section id="tingkatan" class="py-16 md:py-24 px-4 md:px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-12 md:mb-16">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-4 uppercase tracking-tight drop-shadow-md">
+                    Media Digital Per Kelas</h2>
+                <p class="text-base md:text-lg text-slate-400 font-medium">Pilih kelasmu dan mulai petualangan belajar
+                    digital yang seru!</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+                <!-- Kelas 4 -->
+                <div class="clay-card p-8 flex flex-col items-center text-center group cursor-default">
+                    <div class="w-20 h-20 clay-icon-circle mb-6 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-4xl md:text-5xl text-blue-400">menu_book</span>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-black mb-3 md:mb-4 text-white uppercase tracking-wider">Kelas 4
+                        SD</h3>
+                    <p class="text-sm md:text-base text-slate-400 mb-8 leading-relaxed flex-grow">
+                        Materi interaktif dan game seru yang disesuaikan dengan kurikulum Kelas 4 SD.
+                    </p>
+                    <button onclick="window.location.href='indexk4.html'"
+                        class="w-full clay-btn-secondary px-6 py-3 font-extrabold text-base md:text-lg hover:text-white hover:bg-blue-600 border-blue-500 flex items-center justify-center gap-2">
+                        Buka Media <span class="material-icons-round">bolt</span>
+                    </button>
+                </div>
+
+                <!-- Kelas 5 -->
+                <div class="clay-card p-8 flex flex-col items-center text-center group cursor-default">
+                    <div class="w-20 h-20 clay-icon-circle mb-6 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-4xl md:text-5xl text-accent-yellow">devices</span>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-black mb-3 md:mb-4 text-white uppercase tracking-wider">Kelas 5
+                        SD</h3>
+                    <p class="text-sm md:text-base text-slate-400 mb-8 leading-relaxed flex-grow">
+                        Eksplorasi dunia digital dengan rangkuman materi dan kuis yang menantang.
+                    </p>
+                    <button onclick="window.location.href='indexk5.html'"
+                        class="w-full clay-btn-secondary px-6 py-3 font-extrabold text-base md:text-lg hover:text-slate-900 hover:bg-accent-yellow border-yellow-500 flex items-center justify-center gap-2 text-accent-yellow">
+                        Buka Media <span class="material-icons-round">rocket_launch</span>
+                    </button>
+                </div>
+
+                <!-- Kelas 6 -->
+                <div class="clay-card p-8 flex flex-col items-center text-center group cursor-default">
+                    <div class="w-20 h-20 clay-icon-circle mb-6 group-hover:scale-110 transition-transform">
+                        <span
+                            class="material-symbols-outlined text-4xl md:text-5xl text-accent-purple">auto_stories</span>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-black mb-3 md:mb-4 text-white uppercase tracking-wider">Kelas 6
+                        SD</h3>
+                    <p class="text-sm md:text-base text-slate-400 mb-8 leading-relaxed flex-grow">
+                        Persiapan menjadi juara kelas dengan bantuan media digital yang lengkap dan praktis.
+                    </p>
+                    <button onclick="window.location.href='indexk6.html'"
+                        class="w-full clay-btn-secondary px-6 py-3 font-extrabold text-base md:text-lg hover:text-white hover:bg-accent-purple border-purple-500 flex items-center justify-center gap-2 text-accent-purple">
+                        Buka Media <span class="material-icons-round">stars</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bagian Konsultasi & Informasi -->
+    <section id="konsultasi" class="py-16 md:py-24 px-4 md:px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-12 md:mb-16">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-4 uppercase tracking-tight drop-shadow-md">
+                    Konsultasi & Informasi</h2>
+                <p class="text-base md:text-lg text-slate-400 font-medium">Hubungi kami untuk pembuatan media khusus
+                    atau cari tahu lebih dalam tentang aplikasi.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                <!-- Kartu Formulir Konsultasi -->
+                <div class="lg:col-span-2 clay-card p-8 md:p-12 relative overflow-hidden flex flex-col justify-center">
+                    <div class="relative z-10 space-y-6 text-center md:text-left">
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-white">Punya Ide Media Digital?</h2>
+                        <p class="text-slate-400 text-base md:text-lg">
+                            Ceritakan konsep yang Anda inginkan (topik, jenis game/slide, dll). Kami siap membantu
+                            mewujudkannya!
+                        </p>
+                        <div class="space-y-6">
+                            <textarea id="conceptInput" rows="4"
+                                class="w-full p-6 clay-input text-base md:text-lg placeholder-slate-500"
+                                placeholder="Contoh: Saya butuh game interaktif Kelas 5 tentang ekosistem laut..."></textarea>
+                            <button onclick="sendToWhatsApp()"
+                                class="clay-btn-primary w-full md:w-auto bg-[#25D366] hover:bg-[#128C7E] text-white px-8 md:px-12 py-3 md:py-4 flex items-center justify-center gap-3">
+                                <svg class="w-5 h-5 md:w-6 md:h-6 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.588-5.946 0-6.556 5.332-11.891 11.893-11.891 3.181 0 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.481 8.403 0 6.556-5.332 11.89-11.891 11.89-1.999 0-3.959-.503-5.707-1.458l-6.288 1.677zm6.757-3.405c1.551.921 3.125 1.403 4.793 1.403 5.399 0 9.792-4.393 9.792-9.792 0-2.618-1.02-5.081-2.871-6.932-1.85-1.85-4.311-2.872-6.921-2.872-5.4 0-9.792 4.392-9.792 9.792 0 1.839.508 3.633 1.47 5.183l-.986 3.601 3.707-.983zm11.218-7.14c-.116-.195-.429-.312-.898-.546-.469-.234-2.774-1.368-3.204-1.523-.43-.156-.742-.234-1.055.234-.312.469-1.211 1.523-1.484 1.836-.273.313-.547.351-1.016.117-.469-.234-1.98-1.289-2.924-2.13-.734-.655-1.229-1.465-1.372-1.71-.143-.246-.016-.38.102-.497.105-.105.234-.273.351-.41.117-.137.156-.234.234-.39.078-.156.039-.293-.019-.41-.059-.117-.547-1.318-.742-1.816-.196-.499-.395-.43-.547-.438-.142-.007-.303-.008-.465-.008-.162 0-.426.061-.649.303-.222.242-.847.828-.847 2.019 0 1.191.867 2.339.988 2.502.121.163 1.706 2.604 4.132 3.65.577.249 1.027.397 1.378.508.579.184 1.107.158 1.524.096.465-.069 1.429-.584 1.633-1.15.204-.566.204-1.053.143-1.151z" />
+                                </svg>
+                                Kirim ke WhatsApp
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Tombol Informasi -->
+                <div class="clay-card p-8 flex flex-col justify-center gap-6 text-center">
+                    <h3 class="font-bold text-white uppercase tracking-wider text-xs md:text-sm opacity-60 mb-2">Pusat
+                        Informasi</h3>
+
+                    <button onclick="toggleModal('modalApp')"
+                        class="clay-btn-secondary w-full px-6 py-4 flex items-center justify-center gap-3 group text-white">
+                        <span
+                            class="material-icons-round text-primary group-hover:scale-110 transition-transform text-xl md:text-2xl">info</span>
+                        <span class="font-bold text-sm md:text-base">Tentang Aplikasi</span>
+                    </button>
+
+                    <button onclick="toggleModal('modalMe')"
+                        class="clay-btn-secondary w-full px-6 py-4 flex items-center justify-center gap-3 group text-white">
+                        <span
+                            class="material-icons-round text-accent-purple group-hover:scale-110 transition-transform text-xl md:text-2xl">person</span>
+                        <span class="font-bold text-sm md:text-base">About Me</span>
+                    </button>
+
+                    <div id="dynamicGreeting"
+                        class="mt-4 p-4 clay-input text-[10px] md:text-xs text-slate-400 italic leading-relaxed shadow-none">
+                        "Terima kasih telah berkunjung ke platform ROBOT WAMPI."
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal: Tentang Aplikasi -->
+    <div id="modalApp" class="modal p-4" onclick="if(event.target == this) toggleModal('modalApp')">
+        <div
+            class="clay-card w-full max-w-2xl p-8 relative animate-in fade-in zoom-in duration-300 max-h-[85vh] overflow-y-auto !rounded-3xl border-2 border-slate-700">
+            <button onclick="toggleModal('modalApp')"
+                class="absolute top-6 right-6 clay-btn-secondary w-10 h-10 flex items-center justify-center text-slate-400 hover:text-white">
+                <span class="material-icons-round">close</span>
+            </button>
+            <h3 class="text-xl md:text-2xl font-bold mb-6 flex items-center gap-2 text-white">
+                <span
+                    class="material-icons-round text-primary drop-shadow-[0_0_8px_rgba(0,229,255,0.8)]">smart_toy</span>
+                Tentang ROBOT WAMPI
+            </h3>
+            <div class="space-y-6 text-sm md:text-base text-slate-300 leading-relaxed">
+                <p>
+                    <strong>ROBOT WAMPI</strong> adalah platform media digital interaktif yang dirancang khusus untuk
+                    mempermudah proses belajar mengajar di tingkat Sekolah Dasar (SD), khususnya Kelas 4, 5, dan 6.
+                </p>
+                <div class="bg-slate-800 p-6 rounded-2xl shadow-[inset_2px_2px_5px_#1a202c]">
+                    <h4 class="font-bold text-primary mb-3 flex items-center gap-2 text-sm md:text-base">
+                        <span class="material-icons-round text-sm">auto_fix_high</span>
+                        Cara Tutorial Penggunaan:
+                    </h4>
+                    <ol class="list-decimal list-inside space-y-3 text-xs md:text-sm text-slate-300">
+                        <li><strong>Pilih Kelas:</strong> Gulir ke bagian "Media Digital Per Kelas" dan pilih tingkatan
+                            yang sesuai (4, 5, atau 6).</li>
+                        <li><strong>Akses Materi:</strong> Klik tombol "Buka Media" untuk melihat kuis, slide, atau game
+                            yang tersedia.</li>
+                        <li><strong>Interaksi:</strong> Gunakan media digital tersebut secara langsung di dalam kelas
+                            atau sebagai bahan belajar mandiri.</li>
+                        <li><strong>Custom Konsep:</strong> Jika Anda memiliki ide materi spesifik, gunakan fitur
+                            "Konsultasi" untuk mengirim konsep tersebut langsung ke WhatsApp admin.</li>
+                    </ol>
+                </div>
+                <p class="text-xs md:text-sm text-slate-400 italic">
+                    Aplikasi ini terus dikembangkan untuk mendukung digitalisasi pendidikan di Indonesia agar belajar
+                    tidak lagi membosankan.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: About Me -->
+    <div id="modalMe" class="modal p-4" onclick="if(event.target == this) toggleModal('modalMe')">
+        <div
+            class="clay-card w-full max-w-lg p-8 relative animate-in fade-in zoom-in duration-300 max-h-[85vh] overflow-y-auto !rounded-3xl border-2 border-slate-700">
+            <button onclick="toggleModal('modalMe')"
+                class="absolute top-6 right-6 clay-btn-secondary w-10 h-10 flex items-center justify-center text-slate-400 hover:text-white">
+                <span class="material-icons-round">close</span>
+            </button>
+            <div class="text-center">
+                <div
+                    class="w-24 h-24 bg-slate-800 text-accent-purple rounded-full flex items-center justify-center mx-auto mb-6 shadow-[inset_4px_4px_8px_#1a202c,inset_-4px_-4px_8px_#4a5568]">
+                    <span class="material-icons-round text-5xl">person</span>
+                </div>
+                <h3 class="text-xl md:text-2xl font-bold text-white mb-2">Fudak Winduko, SH. M.Pd</h3>
+                <p class="text-primary font-medium text-sm md:text-base mb-8 drop-shadow-[0_0_5px_rgba(0,229,255,0.5)]">
+                    Guru Kelas 4 @ SDN Ngadirejo 03</p>
+                <div
+                    class="text-left text-sm md:text-base text-slate-300 space-y-4 bg-slate-800 p-6 rounded-2xl shadow-[inset_2px_2px_5px_#1a202c]">
+                    <p>
+                        Halo! Saya adalah <strong>Fudak Winduko</strong>, seorang pendidik yang berdedikasi tinggi dalam
+                        menciptakan inovasi pembelajaran di sekolah dasar.
+                    </p>
+                    <p>
+                        Sebagai Guru Kelas 4 di <strong>SDN Ngadirejo 03</strong>, saya percaya bahwa teknologi adalah
+                        kunci untuk membuka potensi kreatif siswa.
+                    </p>
+                    <p class="italic text-xs md:text-sm text-center mt-2 text-accent-orange">
+                        "Membangun generasi cerdas melalui teknologi dan hati."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="clay-card mt-16 mx-4 mb-4 pt-10 pb-10 px-6 !rounded-3xl !shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8">
+            <div class="flex flex-col items-center md:items-start">
+                <div class="flex items-center gap-2 mb-2 md:mb-4">
+                    <span class="text-xl md:text-2xl font-extrabold tracking-tight text-white">ROBOT <span
+                            class="text-primary drop-shadow-[0_0_8px_rgba(0,229,255,0.8)]">WAMPI</span></span>
+                </div>
+                <p class="text-slate-400 text-xs md:text-sm text-center md:text-left">Aplikasi Media Digital Interaktif
+                    untuk Kelas 4, 5, dan 6 SD.</p>
+            </div>
+            <div class="flex gap-6 md:gap-8 text-xs md:text-sm font-medium text-slate-400">
+                <a class="hover:text-primary transition-colors" href="#hero">Beranda</a>
+                <a class="hover:text-primary transition-colors" href="#tingkatan">Kelas</a>
+                <a class="hover:text-primary transition-colors" href="#konsultasi">Konsultasi</a>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-8 md:pt-10 text-center border-t border-slate-700/50 mt-8">
+            <p class="text-[10px] md:text-xs text-slate-500">© 2026 ROBOT WAMPI Media Digital. Membantu Siswa SD Belajar
+                Lebih Menyenangkan. Created By Fudak Winduko, SH. M.Pd.</p>
+        </div>
+    </footer>
+
+    <script>
+        function sendToWhatsApp() {
+            const concept = document.getElementById('conceptInput').value;
+            const phoneNumber = "6282266452216";
+
+            if (concept.trim() === "") {
+                alert("Silakan ceritakan konsep media digital yang Anda inginkan terlebih dahulu.");
+                return;
+            }
+
+            const message = encodeURIComponent(`Halo, saya ingin konsultasi mengenai pembuatan media digital.\n\nKonsep/Topik:\n${concept}`);
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
+
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.toggle('active');
+            if (modal.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('open');
+        }
+
+        // Fitur Ucapan Dinamis
+        const greetings = [
+            "Selamat datang di pusat belajar masa depan bersama Robot Wampi!",
+            "Siap jadi juara hari ini? Mari eksplorasi materi seru bersama Wampi!",
+            "Belajar jadi lebih asyik kalau bareng Robot Wampi. Ayo mulai!",
+            "Wah, ada calon ilmuwan hebat nih! Selamat datang kembali!",
+            "Jangan lupa istirahat ya, tapi jangan lupa belajar bareng Wampi juga!",
+            "Setiap langkah kecil dalam belajar akan membawamu ke mimpi yang besar.",
+            "Robot Wampi siap membantumu memahami pelajaran SD dengan cara yang unik!",
+            "Kejar prestasimu, kembangkan potensimu, mulai dari sini bersama Wampi.",
+            "Halo Juara! Wampi sudah menyiapkan materi spesial hanya untukmu.",
+            "Pengetahuan adalah kekuatan, dan Robot Wampi adalah teman belajarmu.",
+            "Buka duniamu melalui jendela digital Robot Wampi sekarang juga!",
+            "Belajar mandiri jadi makin keren dengan panduan dari Robot Wampi.",
+            "Robot Wampi percaya kamu bisa menguasai semua pelajaran hari ini!",
+            "Mari buat Indonesia bangga dengan semangat belajarmu yang luar biasa.",
+            "Tantangan kuis hari ini menunggumu! Berani mencoba bersama Wampi?",
+            "Robot Wampi senang sekali melihatmu semangat belajar lagi!",
+            "Inovasi belajar digital untuk generasi cerdas ada di hadapanmu.",
+            "Teruslah bertanya, teruslah belajar, Wampi akan selalu menemanimu.",
+            "Masa depanmu cerah, mari persiapkan bersama Robot Wampi!",
+            "Terima kasih sudah memilih Robot Wampi sebagai teman setiamu belajar."
+        ];
+
+        function setRandomGreeting() {
+            const greetingElement = document.getElementById('dynamicGreeting');
+            if (greetingElement) {
+                const randomIndex = Math.floor(Math.random() * greetings.length);
+                greetingElement.innerText = `"${greetings[randomIndex]}"`;
+            }
+        }
+
+        // Jalankan saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            setRandomGreeting();
+            updateScale();
+        });
+
+        function updateScale() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+
+            // Auto Scaling Logic for 4K and FHD stability
+            if (width >= 3840) {
+                document.documentElement.style.setProperty('--base-font-size', '32px');
+            } else if (width >= 1920) {
+                document.documentElement.style.setProperty('--base-font-size', '20px');
+            } else {
+                document.documentElement.style.setProperty('--base-font-size', '16px');
+            }
+        }
+
+        window.addEventListener('resize', updateScale);
+    </script>
+
+</body>
+
+</html>
